@@ -7,9 +7,10 @@ from app.models.model_usuario import Usuario
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     crear_tablas()
+    yield
 
 # instancia generla de la aplicacion
-app = FastAPI()
+app = FastAPI(lifespan=lifespan)
 
 # agrego rutas adicionales
 app.include_router(router_salud)
