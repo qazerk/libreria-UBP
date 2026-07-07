@@ -1,0 +1,15 @@
+# Configuración de PyCharm (IntelliJ)
+.idea/
+
+# Archivos temporales y caché de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Entornos virtuales por defecto de Python (por si acaso)
+.venv/
+venv/
+env/
