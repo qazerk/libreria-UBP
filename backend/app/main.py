@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from app.routers.router_salud import router as router_salud
 from app.db import crear_tablas
 from app.models.model_usuario import Usuario
+from app.models.model_libro import Libro
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

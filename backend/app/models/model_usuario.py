@@ -1,5 +1,6 @@
-from typing import Optional
-from sqlmodel import Field, SQLModel
+from __future__ import annotations
+from typing import Optional, List
+from sqlmodel import Field, SQLModel, Relationship
 from pydantic import EmailStr, field_validator
 
 class Usuario(SQLModel, table=True):
@@ -7,6 +8,7 @@ class Usuario(SQLModel, table=True):
     nombre_completo: str
     email: EmailStr = Field(unique=True, index=True)
     hash_password: str
+    libros: List["Libro"] = Relationship(back_populates="usuario")
 
     @field_validator("nombre_completo")
     @classmethod
