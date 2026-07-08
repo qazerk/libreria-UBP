@@ -1,0 +1,42 @@
+from sqlmodel import Session, select
+from typing import Optional
+from fastapi import HTTPException
+import bcrypt
+
+from app.db import engine
+from app.models.model_usuario import Usuario
+from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse
+
+def obtener_hash_password(password: str) -> str:
+    password_bytes = password.encode('utf-8')
+    sal = bcrypt.gensalt()
+    hash_bytes = bcrypt.hashpw(password_bytes, sal)
+    return hash_bytes.decode('utf-8')
+
+def obtener_usuario_por_email(email: str) -> Optional[Usuario]:
+    with Session(engine) as db:
+        query = select(Usuario).where(Usuario.email == email)
+        resultado = db.exec(query).first()
+
+        if resultado:
+            db.expunge(resultado)
+
+        return resultado
+
+def crear_usuario(nuevo_usuario: UsuarioCreate) -> UsuarioResponse:
+    usuario_existe = obtener_usuario_por_email(nuevo_usuario.email)
+    if usuario_existe:
+        raise HTTPException(status_code=400, detail="Email ya registrado")
+
+    with Session(engine) as db:
+        usuario_insert = Usuario(
+            nombre_completo=nuevo_usuario.nombre_completo,
+            email=nuevo_usuario.email,
+            hash_password=obtener_hash_password(nuevo_usuario.password)
+        )
+
+        db.add(usuario_insert)
+        db.commit()
+        db.refresh(usuario_insert)
+
+        return UsuarioResponse.model_validate(usuario_insert)

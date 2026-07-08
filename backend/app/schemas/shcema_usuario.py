@@ -28,3 +28,6 @@ class UsuarioResponse(BaseModel):
     id: int
     nombre_completo: str
     email: EmailStr
+
+    class Config:
+        from_attributes = True
