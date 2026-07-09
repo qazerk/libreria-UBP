@@ -1,6 +1,5 @@
 from sqlmodel import Session, select
 from typing import Optional
-from fastapi import HTTPException
 import bcrypt
 
 from app.db import engine
@@ -21,13 +20,19 @@ def obtener_usuario_por_email(email: str) -> Optional[Usuario]:
         if resultado:
             db.expunge(resultado)
 
-        return resultado
+    return resultado
+
+def obtener_usuario_por_id(id: int) -> Optional[Usuario]:
+    with Session(engine) as db:
+        query = select(Usuario).where(Usuario.id == id)
+        usuario = db.exec(query).first()
+
+        if usuario:
+            db.expunge(usuario)
+
+    return usuario
 
 def crear_usuario(nuevo_usuario: UsuarioCreate) -> UsuarioResponse:
-    usuario_existe = obtener_usuario_por_email(nuevo_usuario.email)
-    if usuario_existe:
-        raise HTTPException(status_code=400, detail="Email ya registrado")
-
     with Session(engine) as db:
         usuario_insert = Usuario(
             nombre_completo=nuevo_usuario.nombre_completo,
