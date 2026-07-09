@@ -9,7 +9,10 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
-# Entornos virtuales por defecto de Python (por si acaso)
+# Entornos virtuales por defecto de Python
 .venv/
 venv/
 env/
+
+# Archivos de configuración
+.env
