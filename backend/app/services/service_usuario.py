@@ -1,10 +1,12 @@
 from sqlmodel import Session, select
 from typing import Optional
-import bcrypt
+from datetime import datetime, timedelta, timezone
+import bcrypt, jwt
 
 from app.db import engine
 from app.models.model_usuario import Usuario
 from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse
+from app.core.config import settings
 
 def obtener_hash_password(password: str) -> str:
     password_bytes = password.encode('utf-8')
@@ -22,10 +24,9 @@ def obtener_usuario_por_email(email: str) -> Optional[Usuario]:
 
     return resultado
 
-def obtener_usuario_por_id(id: int) -> Optional[Usuario]:
+def obtener_usuario_por_id(usuario_id: int) -> Optional[Usuario]:
     with Session(engine) as db:
-        query = select(Usuario).where(Usuario.id == id)
-        usuario = db.exec(query).first()
+        usuario = db.get(Usuario, usuario_id)
 
         if usuario:
             db.expunge(usuario)
@@ -45,3 +46,13 @@ def crear_usuario(nuevo_usuario: UsuarioCreate) -> UsuarioResponse:
         db.refresh(usuario_insert)
 
         return UsuarioResponse.model_validate(usuario_insert)
+
+def verificar_password(password: str, hash_password: str) -> bool:
+    return bcrypt.checkpw(password.encode('utf-8'), hash_password.encode('utf-8'))
+
+def crear_token(data: dict) -> str:
+    datos_a_encriptar = data.copy()
+    tiempo_expiracion = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    datos_a_encriptar.update({"exp": tiempo_expiracion})
+
+    return jwt.encode(datos_a_encriptar, settings.SECRET_KEY, algorithm=settings.ALGORITHM)

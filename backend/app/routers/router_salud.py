@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-router = APIRouter()
+router = APIRouter(prefix="/health", tags=["Salud"])
 
-@router.get("/health")
+@router.get("")
 def check_health():
     return {"status": "libreria abierta!"}

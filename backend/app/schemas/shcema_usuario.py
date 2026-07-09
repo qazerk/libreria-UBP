@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
+from typing import Optional
 
 class UsuarioCreate(BaseModel):
     nombre_completo: str = Field(
@@ -31,3 +32,11 @@ class UsuarioResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+class TokenData(BaseModel):
+    usuario_id: Optional[int] = None
+    email: Optional[str] = None

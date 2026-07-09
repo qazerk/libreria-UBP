@@ -1,8 +1,7 @@
 from sqlmodel import create_engine, SQLModel
+from app.core.config import settings
 
-DATABASE_URL = "postgresql+psycopg://postgres:postgres@localhost:5432/libreria"
-
-engine = create_engine(DATABASE_URL, echo=True)
+engine = create_engine(settings.DATABASE_URL, echo=True)
 
 def crear_tablas():
     SQLModel.metadata.create_all(engine)
