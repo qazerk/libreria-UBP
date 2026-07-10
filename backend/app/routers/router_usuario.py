@@ -3,8 +3,9 @@ from fastapi.params import Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import EmailStr
 
-from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse, UsuarioLogin, Token
+from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse, Token, TokenData
 from app.services import service_usuario
+from app.routers.dependencias import crear_token, obtener_usuario_actual
 
 
 router = APIRouter(prefix="/usuario", tags=["Usuarios"])
@@ -31,12 +32,15 @@ def usuario_login(credenciales: OAuth2PasswordRequestForm = Depends()):
         "usuario_id": usuario.id
     }
     return Token(
-        access_token=service_usuario.crear_token(datos_token),
+        access_token=crear_token(datos_token),
         token_type="bearer"
     )
 
 @router.get("/buscar", response_model=UsuarioResponse)
-def obtener_usuario_por_email(email: EmailStr):
+def obtener_usuario_por_email(
+        email: EmailStr,
+        usuario_logeado: TokenData = Depends(obtener_usuario_actual)
+):
     usuario = service_usuario.obtener_usuario_por_email(email)
     if not usuario:
         raise  HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Email no registrado")
@@ -44,7 +48,10 @@ def obtener_usuario_por_email(email: EmailStr):
     return UsuarioResponse.model_validate(usuario)
 
 @router.get("/{usuario_id}", response_model=UsuarioResponse)
-def obtener_usuario_por_id(usuario_id: int):
+def obtener_usuario_por_id(
+        usuario_id: int,
+        usuario_logeado: TokenData = Depends(obtener_usuario_actual)
+):
     usuario = service_usuario.obtener_usuario_por_id(usuario_id)
     if not usuario:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usaurio no encontrado")
