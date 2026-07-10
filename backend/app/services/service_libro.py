@@ -3,7 +3,7 @@ from math import ceil
 
 from app.db import engine
 from app.models.model_libro import Libro
-from app.schemas.schema_libro import LibroCreate
+from app.schemas.schema_libro import LibroCreate, LibroUpdate
 
 
 def crear_libro(nuevo_libro: LibroCreate, usuario_actual: int) -> Libro:
@@ -46,3 +46,35 @@ def obtener_libros_paginados(usuario_id:int, pagina: int, limite: int = 10):
             "pagina_actual": pagina,
             "datos": libros_pagina
         }
+
+def patch_libro(libro_id: int, usuario_id: int, datos_nuevos: LibroUpdate) -> int:
+    with Session(engine) as db:
+        libro_db = db.get(Libro, libro_id)
+        if not libro_db:
+            return 0
+
+        if libro_db.usuario_id != usuario_id:
+            return -1
+
+        info_para_actualizar = datos_nuevos.model_dump(exclude_unset=True)
+        for campo, valor in info_para_actualizar.items():
+            setattr(libro_db, campo, valor)
+
+        db.add(libro_db)
+        db.commit()
+
+        return 1
+
+def delete_libro(libro_id: int, usuario_id: int) -> int:
+    with Session(engine) as db:
+        libro_db = db.get(Libro, libro_id)
+        if not libro_db:
+            return 0
+
+        if libro_db.usuario_id != usuario_id:
+            return -1
+
+        db.delete(libro_db)
+        db.commit()
+
+        return 1

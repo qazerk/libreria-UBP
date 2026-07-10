@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -37,3 +37,16 @@ class PaginaLibrosResponse(BaseModel):
     total_paginas: int
     pagina_actual: int
     datos: List[LibroResponse]
+
+class LibroUpdate(BaseModel):
+    nombre: Optional[str] = Field(
+        default=None,
+        max_length=30,
+        description="Nuevo nombre del libro (opcional)"
+    )
+    descripcion: Optional[str] = Field(
+        default=None,
+        min_length=10,
+        max_length=100,
+        description="Nueva descripción del libro (opcional)"
+    )
