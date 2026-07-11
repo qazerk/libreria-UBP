@@ -8,6 +8,7 @@ class Usuario(SQLModel, table=True):
     nombre_completo: str
     email: EmailStr = Field(unique=True, index=True)
     hash_password: str
+    token_version: int = Field(default=1)
     libros: List["Libro"] = Relationship(
         sa_relationship=orm.relationship("Libro", back_populates="usuario")
     )

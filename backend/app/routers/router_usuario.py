@@ -1,9 +1,9 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, status, Response
 from fastapi.params import Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import EmailStr
 
-from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse, Token, TokenData
+from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse, Token, TokenData, UsuarioUpdate
 from app.services import service_usuario
 from app.routers.dependencias import crear_token, obtener_usuario_actual
 
@@ -29,7 +29,8 @@ def usuario_login(credenciales: OAuth2PasswordRequestForm = Depends()):
 
     datos_token = {
         "email": usuario.email,
-        "usuario_id": usuario.id
+        "usuario_id": usuario.id,
+        "token_version": usuario.token_version
     }
     return Token(
         access_token=crear_token(datos_token),
@@ -57,3 +58,17 @@ def obtener_usuario_por_id(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Usaurio no encontrado")
 
     return UsuarioResponse.model_validate(usuario)
+
+@router.patch("/", status_code=status.HTTP_204_NO_CONTENT)
+def actualizar_usuario(
+        usuario_data: UsuarioUpdate,
+        usuario_logeado: TokenData = Depends(obtener_usuario_actual)
+):
+    match service_usuario.patch_usuario(
+        usuario_id=usuario_logeado.usuario_id,
+        datos_nuevos=usuario_data
+    ):
+        case 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El usuario no existe")
+        case 1:
+            return Response(status_code=status.HTTP_204_NO_CONTENT)

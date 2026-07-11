@@ -4,7 +4,8 @@ import bcrypt
 
 from app.db import engine
 from app.models.model_usuario import Usuario
-from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse
+from app.schemas.shcema_usuario import UsuarioCreate, UsuarioResponse, UsuarioUpdate
+
 
 def obtener_hash_password(password: str) -> str:
     password_bytes = password.encode('utf-8')
@@ -44,6 +45,26 @@ def crear_usuario(nuevo_usuario: UsuarioCreate) -> UsuarioResponse:
         db.refresh(usuario_insert)
 
         return UsuarioResponse.model_validate(usuario_insert)
+
+def patch_usuario(usuario_id: int, datos_nuevos: UsuarioUpdate) -> int:
+    with Session(engine) as db:
+        usuario_db = db.get(Usuario, usuario_id)
+        if not usuario_db:
+            return 0
+
+        info_para_actualziar = datos_nuevos.model_dump(exclude_unset=True)
+        if "password" in info_para_actualziar:
+            password_str = info_para_actualziar.pop("password")
+            usuario_db.hash_password = obtener_hash_password(password_str)
+            usuario_db.token_version += 1
+
+        for campo, valor in info_para_actualziar.items():
+            setattr(usuario_db, campo, valor)
+
+        db.add(usuario_db)
+        db.commit()
+
+        return 1
 
 def verificar_password(password: str, hash_password: str) -> bool:
     return bcrypt.checkpw(password.encode('utf-8'), hash_password.encode('utf-8'))
