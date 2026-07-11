@@ -10,5 +10,9 @@ class Usuario(SQLModel, table=True):
     hash_password: str
     token_version: int = Field(default=1)
     libros: List["Libro"] = Relationship(
-        sa_relationship=orm.relationship("Libro", back_populates="usuario")
+        sa_relationship=orm.relationship(
+            "Libro",
+            back_populates="usuario",
+            cascade="all, delete-orphan"
+        )
     )

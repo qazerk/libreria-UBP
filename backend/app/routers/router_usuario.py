@@ -72,3 +72,11 @@ def actualizar_usuario(
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El usuario no existe")
         case 1:
             return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_usuario_logueado(usuario_logeado: TokenData = Depends(obtener_usuario_actual)):
+    match service_usuario.eliminar_usuario(usuario_logeado.usuario_id):
+        case 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El usuario no existe")
+        case 1:
+            return Response(status_code=status.HTTP_204_NO_CONTENT)

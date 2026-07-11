@@ -66,5 +66,16 @@ def patch_usuario(usuario_id: int, datos_nuevos: UsuarioUpdate) -> int:
 
         return 1
 
+def eliminar_usuario(usuario_id: int) -> int:
+    with Session(engine) as db:
+        usuario_db = db.get(Usuario, usuario_id)
+        if not usuario_db:
+            return 0
+
+        db.delete(usuario_db)
+        db.commit()
+
+        return 1
+
 def verificar_password(password: str, hash_password: str) -> bool:
     return bcrypt.checkpw(password.encode('utf-8'), hash_password.encode('utf-8'))

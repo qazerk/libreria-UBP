@@ -6,7 +6,7 @@ class Libro(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     nombre: str
     descripcion: str
-    usuario_id: int = Field(foreign_key="usuario.id")
+    usuario_id: int = Field(foreign_key="usuario.id", ondelete="CASCADE")
     usuario: Optional["Usuario"] = Relationship(
-        sa_relationship=orm.relationship("Usuario", back_populates="libros")
+        sa_relationship=orm.relationship("Usuario",back_populates="libros")
     )
