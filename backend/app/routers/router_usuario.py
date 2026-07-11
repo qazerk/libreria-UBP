@@ -10,8 +10,8 @@ from app.routers.dependencias import crear_token, obtener_usuario_actual
 
 router = APIRouter(prefix="/usuario", tags=["Usuarios"])
 
-@router.post("/singup", response_model=UsuarioResponse, status_code=201)
-def usiario_singup(nuevo_usuario: UsuarioCreate):
+@router.post("/signup", response_model=UsuarioResponse, status_code=201)
+def usiario_signup(nuevo_usuario: UsuarioCreate):
     usuario = service_usuario.obtener_usuario_por_email(nuevo_usuario.email)
     if usuario:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email ya registrado")

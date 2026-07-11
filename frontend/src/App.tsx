@@ -1,17 +1,22 @@
-import { Button, Container, Typography, Box } from '@mui/material'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Navbar from './components/Navbar'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Signup from './pages/Signup'
 
 function App() {
   return (
-    <Container maxWidth="sm">
-      <Box sx={{ mt: 8, textAlign: 'center' }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          ¡Librería UBP + Material UI listo! 🚀
-        </Typography>
-        <Button variant="contained" color="primary">
-          Probar Botón de MUI
-        </Button>
-      </Box>
-    </Container>
+    <Router>
+      {/* La Navbar se muestra en todas las páginas */}
+      <Navbar />
+      
+      {/* Definición de rutas del sitio */}
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+      </Routes>
+    </Router>
   )
 }
 
