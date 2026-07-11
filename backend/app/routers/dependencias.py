@@ -6,7 +6,6 @@ from jwt.exceptions import InvalidTokenError
 from app.schemas.shcema_usuario import TokenData
 from app.core.config import settings
 from app.services import service_usuario
-from app.services.service_usuario import obtener_usuario_por_id
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="usuario/login")
 

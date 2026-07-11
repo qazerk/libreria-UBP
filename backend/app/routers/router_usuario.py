@@ -37,6 +37,14 @@ def usuario_login(credenciales: OAuth2PasswordRequestForm = Depends()):
         token_type="bearer"
     )
 
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def usuario_logout(usuario_logeado: TokenData = Depends(obtener_usuario_actual)):
+    match service_usuario.usuario_logout(usuario_logeado.usuario_id):
+        case 0:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="El usuario no existe")
+        case 1:
+            return Response(status_code=status.HTTP_204_NO_CONTENT)
+
 @router.get("/buscar", response_model=UsuarioResponse)
 def obtener_usuario_por_email(
         email: EmailStr,
