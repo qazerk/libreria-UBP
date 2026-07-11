@@ -1,15 +1,16 @@
-# Configuración de PyCharm (IntelliJ)
-.idea/
-
-# Archivos temporales y caché de Python
+# ─── COMPLEMENTO PARA EL BACKEND (Python + uv) ───
+.venv/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-.pytest_cache/
-.mypy_cache/
+.uv/
 
-# Entornos virtuales por defecto de Python
-.venv/
-venv/
-env/
+# ─── BASES DE DATOS LOCALES / DOCKER ───
+# Si alguien levanta los volúmenes comentados del compose, evitamos que se suban a Git
+postgres_data/
+
+# ─── COMPLEMENTO GENERAL PARA EL MONOREPO ───
+# Por si corrés comandos en la raíz que generen logs u ocultos de editores
+*.log
+.vscode/
+.idea/
+.DS_Store
