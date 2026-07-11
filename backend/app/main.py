@@ -12,8 +12,23 @@ async def lifespan(app: FastAPI):
     crear_tablas()
     yield
 
+descripcion_api = """
+🚀 **Librería UBP API** te permite gestionar de forma segura tu colección de libros.
+
+### Funcionalidades:
+* **Usuarios:** Registro, Login, perfil propio y Logout seguro con revocación de tokens.
+* **Libros:** CRUD completo con paginación inteligente y protección de autoría.
+
+_Desarrollado con FastAPI, SQLModel y Postgres._
+"""
+
 # instancia generla de la aplicacion
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="Libreria UBP",
+    description=descripcion_api,
+    version="1.0.0",
+    lifespan=lifespan
+)
 
 # agrego rutas adicionales
 app.include_router(router_salud)
