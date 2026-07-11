@@ -13,6 +13,3 @@ __pycache__/
 .venv/
 venv/
 env/
-
-# Archivos de configuración
-.env
