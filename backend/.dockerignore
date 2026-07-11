@@ -1,0 +1,25 @@
+# Entornos virtuales locales
+.venv/
+venv/
+ENV/
+
+# Caché específica de uv
+.uv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Git y control de versiones
+.git/
+.gitignore
+
+# Archivos de entorno locales (las credenciales se pasan por el docker-compose)
+.env
+
+# Documentación o archivos innecesarios para el runtime
+README.md
+docker-compose.yml
+Dockerfile

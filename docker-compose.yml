@@ -9,6 +9,18 @@ services:
             POSTGRES_DB: libreria
         ports:
             - "5432:5432"
+        # ─── OPCIONES DE PERSISTENCIA (DESCOMENTAR SOLO UNA) ───
+        # Opción A: Volumen gestionado por Docker (Súper recomendado para Linux/Mac)
+        # volumes:
+        #   - postgres_data:/var/lib/postgresql/data
+
+        # Opción B: Ruta relativa (Crea la carpeta en el mismo directorio de tu proyecto. Funciona en Windows/Linux)
+        # volumes:
+        #   - ./postgres_data:/var/lib/postgresql/data
+
+        # Opción C: Ruta absoluta en Windows (Guarda los datos en una carpeta específica de tu disco C)
+        # volumes:
+        #   - C:/docker_volumes/postgres_libreria:/var/lib/postgresql/data
 
     pgadmin:
         image: dpage/pgadmin4
@@ -19,5 +31,18 @@ services:
             PGADMIN_DEFAULT_PASSWORD: admin
         ports:
             - "5050:80"
+        depends_on:
+            - db
+
+    fastapi:
+        build:
+            context: ./backend
+            dockerfile: Dockerfile
+        container_name: libreria_api
+        restart: always
+        ports:
+            - "8000:8000"
+        env_file:
+            - ./backend/.env
         depends_on:
             - db
