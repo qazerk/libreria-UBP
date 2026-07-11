@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+
+from starlette.middleware.cors import CORSMiddleware
+
 from app.routers.router_salud import router as router_salud
 from app.routers.router_usuario import router as router_usuario
 from app.routers.router_libro import router as router_liro
@@ -28,6 +31,14 @@ app = FastAPI(
     description=descripcion_api,
     version="1.0.0",
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 # agrego rutas adicionales
