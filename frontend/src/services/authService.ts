@@ -18,5 +18,9 @@ export const authService = {
 
     signup: async (userData: UsuarioCreate): Promise<void> => {
         await api.post('/usuario/signup', userData)
+    },
+
+    logout: async (): Promise<void> => {
+        await api.post('/usuario/logout')
     }
 }

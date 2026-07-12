@@ -26,7 +26,7 @@ export default function Navbar() {
                         variant="outlined"
                         sx={{ borderColor: 'rgba(255,255,255,0.5)', '&:hover': { borderColor: 'white' } }}
                     >
-                    Login
+                    Ingresar
                     </Button>
 
                     {/* Botón de Sign Up que redirige a /signup */}
@@ -37,7 +37,7 @@ export default function Navbar() {
                         variant="outlined"
                         sx={{ borderColor: 'rgba(255,255,255,0.5)', '&:hover': { borderColor: 'white' } }}
                     >
-                    Sign Up
+                    Registrarse
                     </Button>
                 </Toolbar>
             </AppBar>

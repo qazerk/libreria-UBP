@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Container, Box, Typography, TextField, Button, Paper, Link, Alert } from '@mui/material'
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
-import { authService } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -15,6 +15,7 @@ export default function Login() {
     const navigate = useNavigate()
     const location = useLocation()
     const registrado = location.state?.registered
+    const { loginUser } = useAuth()
 
     const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault()
@@ -44,10 +45,8 @@ export default function Login() {
         if (!validado) return
 
         try {
-            const data = await authService.login({ email, password })
-            localStorage.setItem('token', data.access_token)
-
-            console.log('login exitoso, token:', data.access_token)
+            await loginUser({ email, password })
+            navigate('/')
         } catch (error: any) {
             console.error('Error en el login:', error.response?.data)
 

@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { CssBaseline, ThemeProvider, createTheme } from '@mui/material'
+import { AuthProvider } from './context/AuthContext.tsx'
 
 const darkTheme = createTheme({
   palette: {
@@ -20,7 +21,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider theme={darkTheme}>
       <CssBaseline />
-      <App />
+        <AuthProvider>
+          <App />
+        </AuthProvider>
     </ThemeProvider>
   </StrictMode>,
 )

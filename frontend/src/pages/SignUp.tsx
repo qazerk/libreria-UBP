@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Container, Box, Typography, TextField, Button, Paper, Link, Alert } from '@mui/material'
 import { useNavigate, Link as RouterLink } from 'react-router-dom'
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined'
-import { authService } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
 export default function SignUp() {
     const [nombreCompleto, setNombreCompleto] = useState('')
@@ -14,6 +14,7 @@ export default function SignUp() {
 
     const navigate = useNavigate()
     const [apiError, setApiError] = useState('')
+    const { registerUser } = useAuth()
 
     const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault()
@@ -53,13 +54,27 @@ export default function SignUp() {
         if (!validado) return
 
         try {
-            await authService.signup({ nombre_completo: nombreCompleto, email, password })
+            await registerUser({ 
+                nombre_completo: nombreCompleto, 
+                email, 
+                password 
+            })
             navigate('/login', { state: { registered: true } })
         } catch (error: any) {
-            if (error.response && error.response.data && error.response.data.detail) {
-                setApiError(error.response.data.detail)
+            console.error("Error devuelto por la API:", error.response?.data);
+
+            if (error.response && error.response.data) {
+            const detail = error.response.data.detail;
+            if (typeof detail === 'string') {
+                setApiError(detail);
+            } else if (Array.isArray(detail)) {
+                const errorMessages = detail.map((err: any) => `${err.loc[1]}: ${err.msg}`).join(', ');
+                setApiError(`Error de validación: ${errorMessages}`);
             } else {
-                setApiError('Error al intentar registrar el usuario. Intente de nuevo')
+                setApiError('Datos de formulario inválidos para el backend.');
+            }
+            } else {
+                setApiError('Hubo un error al intentar registrar el usuario. Intentá de nuevo.');
             }
         }
     }
