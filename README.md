@@ -29,6 +29,35 @@
 
 ---
 
+## Clonar el Repositorio
+
+### Con Git (línea de comandos)
+
+```bash
+git clone https://github.com/qazerk/libreria-UBP.git
+cd libreria-UBP
+```
+
+### Desde la web de GitHub
+
+1. Ir a https://github.com/qazerk/libreria-UBP
+2. Hacer clic en el botón verde **<> Code**
+3. Seleccionar **Local** > **HTTPS**
+4. Copiar la URL: `https://github.com/qazerk/libreria-UBP.git`
+5. Hacer clic en el ícono de copiar
+6. En tu terminal, ejecutar:
+
+```bash
+git clone <URL_copiada>
+cd libreria-UBP
+```
+
+También puedes descargar el ZIP desde el botón **<> Code** > **Download ZIP** y descomprimirlo.
+
+> **Nota para usuarios de Windows:** Se recomienda utilizar PowerShell, Git Bash o WSL (Windows Subsystem for Linux) para ejecutar los comandos.
+
+---
+
 ## Ejecutar con Docker Compose
 
 El método más rápido para levantar todo el proyecto (base de datos, backend y frontend).
