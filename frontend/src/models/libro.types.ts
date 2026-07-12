@@ -15,3 +15,8 @@ export interface LibroCreate {
     nombre: string
     descripcion: string
 }
+
+export interface LibroUpdate {
+    nombre?: string | null
+    descripcion?: string | null
+}

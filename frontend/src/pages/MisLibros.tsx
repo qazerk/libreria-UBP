@@ -26,6 +26,8 @@ export default function MisLibros() {
     const [descripcionError, setDescripcionError] = useState<string>('')
     const [formApiError, setFormApiError] = useState<string>('')
 
+    const [libroEditar, setLibroEditar] = useState<LibroResponse | null>(null)
+
     const cargarLibros = async (paginaActual: number) => {
         setLoading(true)
         setError(null)
@@ -53,6 +55,13 @@ export default function MisLibros() {
         setOpenModal(true)
     }
 
+    const handleOpenEditar = (libro: LibroResponse) => {
+        setLibroEditar(libro) // Guardamos el objeto completo del libro que queremos modificar
+        setNombre(libro.nombre) // Precargamos el input de Nombre
+        setDescripcion(libro.descripcion) // Precargamos el input de Descripción
+        setOpenModal(true) // Abrimos el modal existente
+    }
+
     const handleCloseModal = () => {
         setOpenModal(false)
         
@@ -63,7 +72,7 @@ export default function MisLibros() {
         setFormApiError('')
     }
 
-    const handleAgregarLibro = async (e: React.SyntheticEvent) => {
+    const handleGuardarLibro = async (e: React.SyntheticEvent) => {
         e.preventDefault()
         setNombreError('')
         setDescripcionError('')
@@ -90,7 +99,11 @@ export default function MisLibros() {
         if (!isValid) return
 
         try {
-            await libroService.createLibro({ nombre, descripcion })
+            if (libroEditar) {
+                await libroService.updateLibro(libroEditar.id, { nombre, descripcion })
+            } else {
+                await libroService.createLibro({ nombre, descripcion })
+            }
             
             handleCloseModal()
             cargarLibros(page) 
@@ -146,7 +159,13 @@ export default function MisLibros() {
                             <TableCell>{libro.descripcion}</TableCell>
                             <TableCell align="center">
                             <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1 }}>
-                                <Button size="small" variant="text" startIcon={<EditIcon />} color="info">
+                                <Button
+                                size="small"
+                                variant="text"
+                                startIcon={<EditIcon />}
+                                color="info"
+                                onClick={() => handleOpenEditar(libro)}
+                                >
                                     Editar
                                 </Button>
                                 <Button size="small" variant="text" startIcon={<DeleteIcon />} color="error">
@@ -174,9 +193,11 @@ export default function MisLibros() {
             )}
 
             <Dialog open={openModal} onClose={handleCloseModal} maxWidth="xs" fullWidth>
-                <DialogTitle sx={{ fontWeight: 'bold' }}>Añadir Nuevo Libro</DialogTitle>
+                <DialogTitle sx={{ fontWeight: 'bold' }}>
+                    {libroEditar ? 'Editar Libro' : 'Añadir Nuevo Libro'}
+                </DialogTitle>
                 
-                <Box component="form" onSubmit={handleAgregarLibro} noValidate>
+                <Box component="form" onSubmit={handleGuardarLibro} noValidate>
                     <DialogContent dividers>
                         {formApiError && (
                             <Alert severity="error" sx={{ mb: 2 }}>{formApiError}</Alert>
@@ -189,7 +210,7 @@ export default function MisLibros() {
                             id="nombre"
                             label="Nombre del Libro"
                             name="nombre"
-                            autoFocus
+                            autoFocus={!libroEditar}
                             value={nombre}
                             onChange={(e) => setNombre(e.target.value)}
                             error={Boolean(nombreError)}
@@ -219,7 +240,7 @@ export default function MisLibros() {
                             Cancelar
                         </Button>
                         <Button type="submit" variant="contained" color="primary">
-                            Agregar
+                            {libroEditar ? 'Guardar Cambios' : 'Agregar'}
                         </Button>
                     </DialogActions>
                 </Box>

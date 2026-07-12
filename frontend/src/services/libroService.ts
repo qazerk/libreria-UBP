@@ -1,5 +1,5 @@
 import api from './api'
-import type { PaginaLibrosResponse, LibroCreate, LibroResponse } from '../models/libro.types'
+import type { PaginaLibrosResponse, LibroCreate, LibroResponse, LibroUpdate } from '../models/libro.types'
 
 export const libroService = {
     getMisLibros: async (pagina: number): Promise<PaginaLibrosResponse> => {
@@ -16,5 +16,9 @@ export const libroService = {
         const response = await api.post<LibroResponse>('/libro', libro)
         
         return response.data
+    },
+
+    updateLibro: async (id: number, libro: LibroUpdate): Promise<void> => {
+        await api.patch<void>(`/libro/${id}`, libro)
     }
 }
