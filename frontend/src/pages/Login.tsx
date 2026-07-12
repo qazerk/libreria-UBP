@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import { Container, Box, Typography, TextField, Button, Paper, Link } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import { Container, Box, Typography, TextField, Button, Paper, Link, Alert } from '@mui/material'
+import { Link as RouterLink, useLocation } from 'react-router-dom'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 
 export default function Login() {
@@ -8,6 +8,9 @@ export default function Login() {
     const [emailError, setEmailError] = useState('')
     const [password, setPassword] = useState('')
     const [passwordError, setPasswordError] = useState('')
+
+    const location = useLocation()
+    const registrado = location.state?.registered
 
     const handleSubmit = (e: React.SyntheticEvent) => {
         e.preventDefault()
@@ -52,6 +55,12 @@ export default function Login() {
                             Iniciar Sesión
                         </Typography>
                     </Box>
+
+                    {registrado && (
+                        <Alert severity="success" sx={{ mb: 2, width: '100%' }}>
+                            ¡Cuenta creada con éxito! Ya podés iniciar sesión.
+                        </Alert>
+                    )}
 
                     <Box component="form" onSubmit={handleSubmit} noValidate>
                         <TextField

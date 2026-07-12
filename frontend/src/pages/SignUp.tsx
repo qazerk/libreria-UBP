@@ -1,30 +1,35 @@
 import React, { useState } from 'react'
-import { Container, Box, Typography, TextField, Button, Paper, Link } from '@mui/material'
-import { Link as RouterLink } from 'react-router-dom'
+import { Container, Box, Typography, TextField, Button, Paper, Link, Alert } from '@mui/material'
+import { useNavigate, Link as RouterLink } from 'react-router-dom'
 import PersonAddOutlinedIcon from '@mui/icons-material/PersonAddOutlined'
+import { authService } from '../services/authService'
 
 export default function SignUp() {
-    const [username, setUsername] = useState('')
-    const [usernameError, setUsernameError] = useState('')
+    const [nombreCompleto, setNombreCompleto] = useState('')
+    const [nombreCompletoError, setNombreCompletoError] = useState('')
     const [email, setEmail] = useState('')
     const [emailError, setEmailError] = useState('')
     const [password, setPassword] = useState('')
     const [passwordError, setPasswordError] = useState('')
 
-    const handleSubmit = (e: React.SyntheticEvent) => {
+    const navigate = useNavigate()
+    const [apiError, setApiError] = useState('')
+
+    const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault()
 
-        setUsernameError('')
+        setNombreCompletoError('')
         setEmailError('')
         passwordError && setPasswordError('')
+        setApiError('')
 
         let validado = true
 
-        if (!username.trim()){
-            setUsernameError('Nombre de usuario obligatorio!')
+        if (!nombreCompleto.trim()){
+            setNombreCompletoError('Nombre de usuario obligatorio!')
             validado = false
-        } else if (username.length < 3 || username.length > 50) {
-            setUsernameError('Nombre debe tener entre 3 y 50 caracteres')
+        } else if (nombreCompleto.length < 3 || nombreCompleto.length > 50) {
+            setNombreCompletoError('Nombre debe tener entre 3 y 50 caracteres')
             validado = false
         }
 
@@ -47,9 +52,16 @@ export default function SignUp() {
 
         if (!validado) return
 
-
-        // TODO: Conectar con el servicio de Axios para registrar el usuario
-        console.log('intento de login:', { username, email, password })
+        try {
+            await authService.signup({ nombre_completo: nombreCompleto, email, password })
+            navigate('/login', { state: { registered: true } })
+        } catch (error: any) {
+            if (error.response && error.response.data && error.response.data.detail) {
+                setApiError(error.response.data.detail)
+            } else {
+                setApiError('Error al intentar registrar el usuario. Intente de nuevo')
+            }
+        }
     }
 
     return (
@@ -65,6 +77,12 @@ export default function SignUp() {
                         </Typography>
                     </Box>
 
+                    {apiError && (
+                        <Alert severity='error' sx={{ mb: 2, width: '100%' }}>
+                            {apiError}
+                        </Alert>
+                    )}
+
                     <Box component="form" onSubmit={handleSubmit} noValidate>
                         <TextField
                             margin="normal"
@@ -75,10 +93,10 @@ export default function SignUp() {
                             name="username"
                             autoComplete="username"
                             autoFocus
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            error={Boolean(usernameError)}
-                            helperText={usernameError}
+                            value={nombreCompleto}
+                            onChange={(e) => setNombreCompleto(e.target.value)}
+                            error={Boolean(nombreCompletoError)}
+                            helperText={nombreCompletoError}
                         />
 
                         <TextField
