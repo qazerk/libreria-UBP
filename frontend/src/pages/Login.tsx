@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { Container, Box, Typography, TextField, Button, Paper, Link, Alert } from '@mui/material'
-import { Link as RouterLink, useLocation } from 'react-router-dom'
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
+import { authService } from '../services/authService'
 
 export default function Login() {
     const [email, setEmail] = useState('')
@@ -9,14 +10,18 @@ export default function Login() {
     const [password, setPassword] = useState('')
     const [passwordError, setPasswordError] = useState('')
 
+    const [apiError, setApiError] = useState('')
+
+    const navigate = useNavigate()
     const location = useLocation()
     const registrado = location.state?.registered
 
-    const handleSubmit = (e: React.SyntheticEvent) => {
+    const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault()
 
         setEmailError('')
         passwordError && setPasswordError('')
+        setApiError('')
 
         let validado = true
 
@@ -38,8 +43,22 @@ export default function Login() {
 
         if (!validado) return
 
-        // TODO: Aqui deberia ir la logica con axios
-        console.log('intento de login:', { email, password })
+        try {
+            const data = await authService.login({ email, password })
+            localStorage.setItem('token', data.access_token)
+
+            console.log('login exitoso, token:', data.access_token)
+        } catch (error: any) {
+            console.error('Error en el login:', error.response?.data)
+
+            if (error.response && error.response.status === 401) {
+                setApiError('Correo electrónico o contraseña incorrectos.')
+            } else if (error.response && error.response.data && error.response.data.detail) {
+                setApiError(error.response.data.detail)
+            } else {
+                setApiError('No se pudo conectar con el servidor. Intentá más tarde.')
+            }
+        }
     }
     
     return (
@@ -59,6 +78,12 @@ export default function Login() {
                     {registrado && (
                         <Alert severity="success" sx={{ mb: 2, width: '100%' }}>
                             ¡Cuenta creada con éxito! Ya podés iniciar sesión.
+                        </Alert>
+                    )}
+
+                    {apiError && (
+                        <Alert severity="error" sx={{ mb: 2, width: '100%' }}>
+                            {apiError}
                         </Alert>
                     )}
 
