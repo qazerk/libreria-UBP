@@ -5,7 +5,7 @@ export default function Home() {
         <Container maxWidth="md">
             <Box sx={{ mt: 8, textAlign: 'center' }}>
                 <Typography variant="h3" component="h1" gutterBottom>
-                    Bienvenidos a la Librería UBP
+                    Bienvenido a la Librería UBP
                 </Typography>
                 <Typography variant="h6" color="text.secondary">
                     Gestioná tu biblioteca personal.
