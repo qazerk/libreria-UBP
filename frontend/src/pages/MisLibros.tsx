@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { 
     Container, Typography, Paper, Table, TableBody, TableCell, TextField,
     TableContainer, TableHead, TableRow, TablePagination, Button, Box,
-    CircularProgress, Alert, Dialog, DialogTitle, DialogContent, DialogActions
+    CircularProgress, Alert, Dialog, DialogTitle, DialogContent, DialogActions, DialogContentText
 } from '@mui/material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
@@ -27,6 +27,10 @@ export default function MisLibros() {
     const [formApiError, setFormApiError] = useState<string>('')
 
     const [libroEditar, setLibroEditar] = useState<LibroResponse | null>(null)
+
+    const [openDeleteModal, setOpenDeleteModal] = useState<boolean>(false)
+    const [libroEliminar, setLibroEliminar] = useState<LibroResponse | null>(null)
+    const [deleteApiError, setDeleteApiError] = useState<string | null>(null)
 
     const cargarLibros = async (paginaActual: number) => {
         setLoading(true)
@@ -56,10 +60,10 @@ export default function MisLibros() {
     }
 
     const handleOpenEditar = (libro: LibroResponse) => {
-        setLibroEditar(libro) // Guardamos el objeto completo del libro que queremos modificar
-        setNombre(libro.nombre) // Precargamos el input de Nombre
-        setDescripcion(libro.descripcion) // Precargamos el input de Descripción
-        setOpenModal(true) // Abrimos el modal existente
+        setLibroEditar(libro)
+        setNombre(libro.nombre)
+        setDescripcion(libro.descripcion)
+        setOpenModal(true)
     }
 
     const handleCloseModal = () => {
@@ -72,6 +76,39 @@ export default function MisLibros() {
         setFormApiError('')
     }
 
+    const handleOpenEliminar = (libro: LibroResponse) => {
+        setLibroEliminar(libro)
+        setOpenDeleteModal(true)
+    }
+
+    const handleCloseDeleteModal = () => {
+        setOpenDeleteModal(false)
+        setLibroEliminar(null)
+        setDeleteApiError(null)
+    }
+
+    const handleConfirmarEliminar = async () => {
+        if (!libroEliminar) return
+        setDeleteApiError(null)
+
+        try {
+            // Ejecutamos la baja en el backend
+            await libroService.deleteLibro(libroEliminar.id)
+            
+            handleCloseDeleteModal()
+            // Recargamos la lista. Si borramos el último registro de una página, idealmente se recalculaba,
+            // pero manteniendo 'page' refresca la grilla al instante.
+            cargarLibros(page) 
+        } catch (err: any) {
+            console.error(err)
+            if (err.response && err.response.data && err.response.data.detail) {
+                setDeleteApiError(err.response.data.detail)
+            } else {
+                setDeleteApiError('No se pudo eliminar el libro. Intentá de nuevo.')
+            }
+        }
+    }
+    
     const handleGuardarLibro = async (e: React.SyntheticEvent) => {
         e.preventDefault()
         setNombreError('')
@@ -168,7 +205,13 @@ export default function MisLibros() {
                                 >
                                     Editar
                                 </Button>
-                                <Button size="small" variant="text" startIcon={<DeleteIcon />} color="error">
+                                <Button
+                                    size="small"
+                                    variant="text"
+                                    startIcon={<DeleteIcon />}
+                                    color="error"
+                                    onClick={() => handleOpenEliminar(libro)}
+                                >
                                     Borrar
                                 </Button>
                             </Box>
@@ -244,6 +287,36 @@ export default function MisLibros() {
                         </Button>
                     </DialogActions>
                 </Box>
+            </Dialog>
+
+            <Dialog
+                open={openDeleteModal}
+                onClose={handleCloseDeleteModal}
+                aria-labelledby="alert-dialog-title"
+                aria-describedby="alert-dialog-description"
+                maxWidth="xs"
+                fullWidth
+            >
+                <DialogTitle id="alert-dialog-title" sx={{ fontWeight: 'bold' }}>
+                    ¿Eliminar este libro?
+                </DialogTitle>
+                <DialogContent>
+                    {deleteApiError && (
+                        <Alert severity="error" sx={{ mb: 2 }}>{deleteApiError}</Alert>
+                    )}
+                    <DialogContentText id="alert-dialog-description">
+                        ¿Estás seguro de que querés eliminar el libro <strong>"{libroEliminar?.nombre}"</strong>? 
+                        Esta acción no se puede deshacer.
+                    </DialogContentText>
+                </DialogContent>
+                <DialogActions sx={{ px: 3, py: 2 }}>
+                    <Button onClick={handleCloseDeleteModal} color="primary">
+                        Cancelar
+                    </Button>
+                    <Button onClick={handleConfirmarEliminar} variant="contained" color="error" autoFocus>
+                        Eliminar
+                    </Button>
+                </DialogActions>
             </Dialog>
         </Container>
     )

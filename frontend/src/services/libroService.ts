@@ -20,5 +20,9 @@ export const libroService = {
 
     updateLibro: async (id: number, libro: LibroUpdate): Promise<void> => {
         await api.patch<void>(`/libro/${id}`, libro)
+    },
+
+    deleteLibro: async (id:number): Promise<void> => {
+        await api.delete<void>(`/libro/${id}`)
     }
 }
