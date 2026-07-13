@@ -1,7 +1,7 @@
-FROM node:20-alpine
+FROM oven/bun:alpine
 WORKDIR /app
-COPY package*.json .
-RUN npm install --loglevel info
+COPY bun.lock package.json ./
+RUN bun install --frozen-lockfile --verbose
 COPY . .
 EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host"]
+CMD ["bun", "run", "dev", "--host"]
